@@ -30,6 +30,21 @@ public class Main extends Application {
         subtitle.setFont(Font.font("Arial", 14));
         subtitle.setTextFill(Color.GRAY);
 
+        // Pilihan bahasa
+        Label bahasaLabel = new Label("Pilih Arah Terjemahan");
+        bahasaLabel.setFont(Font.font("Arial", FontWeight.BOLD, 15));
+
+        ComboBox<String> pilihanBahasa = new ComboBox<>();
+
+        pilihanBahasa.getItems().addAll(
+                "English → Indonesia",
+                "Indonesia → English"
+        );
+
+        pilihanBahasa.setValue("English → Indonesia");
+        pilihanBahasa.setMaxWidth(Double.MAX_VALUE);
+        pilihanBahasa.setPrefHeight(40);
+
         // Input pencarian
         Label searchLabel = new Label("Cari Kosakata");
         searchLabel.setFont(Font.font("Arial", FontWeight.BOLD, 15));
@@ -37,6 +52,7 @@ public class Main extends Application {
         TextField inputKata = new TextField();
         inputKata.setPromptText("Masukkan kata bahasa Inggris...");
         inputKata.setPrefHeight(42);
+
         inputKata.setStyle(
                 "-fx-background-radius: 8;" +
                         "-fx-border-radius: 8;" +
@@ -44,10 +60,27 @@ public class Main extends Application {
                         "-fx-font-size: 14px;"
         );
 
+        // Mengubah petunjuk input sesuai bahasa
+        pilihanBahasa.setOnAction(event -> {
+
+            if (pilihanBahasa.getValue().equals("English → Indonesia")) {
+                inputKata.setPromptText(
+                        "Masukkan kata bahasa Inggris..."
+                );
+            } else {
+                inputKata.setPromptText(
+                        "Masukkan kata bahasa Indonesia..."
+                );
+            }
+
+            inputKata.clear();
+        });
+
         // Tombol pencarian
         Button btnCari = new Button("Terjemahkan");
         btnCari.setPrefHeight(40);
         btnCari.setPrefWidth(130);
+
         btnCari.setStyle(
                 "-fx-background-color: #183B2B;" +
                         "-fx-text-fill: white;" +
@@ -59,6 +92,7 @@ public class Main extends Application {
         Button btnHapus = new Button("Hapus");
         btnHapus.setPrefHeight(40);
         btnHapus.setPrefWidth(90);
+
         btnHapus.setStyle(
                 "-fx-background-color: #eeeeee;" +
                         "-fx-text-fill: #333333;" +
@@ -74,13 +108,17 @@ public class Main extends Application {
         hasilJudul.setFont(Font.font("Arial", FontWeight.BOLD, 12));
         hasilJudul.setTextFill(Color.GRAY);
 
-        Label hasilKata = new Label("Hasil pencarian akan muncul di sini");
+        Label hasilKata = new Label(
+                "Hasil pencarian akan muncul di sini"
+        );
+
         hasilKata.setFont(Font.font("Arial", 17));
         hasilKata.setTextFill(Color.web("#183B2B"));
         hasilKata.setWrapText(true);
 
         VBox kotakHasil = new VBox(12, hasilJudul, hasilKata);
         kotakHasil.setPadding(new Insets(20));
+
         kotakHasil.setStyle(
                 "-fx-background-color: #edf4ef;" +
                         "-fx-background-radius: 10;"
@@ -90,10 +128,11 @@ public class Main extends Application {
         Label jumlahKata = new Label(
                 "Total kosakata: " + kamus.jumlahKata()
         );
+
         jumlahKata.setFont(Font.font("Arial", 13));
         jumlahKata.setTextFill(Color.GRAY);
 
-        // Fungsi pencarian
+        // Fungsi pencarian dua arah
         btnCari.setOnAction(event -> {
 
             String kata = inputKata.getText();
@@ -106,16 +145,26 @@ public class Main extends Application {
                     );
                 }
 
-                String hasil = kamus.cariKata(kata);
+                String hasil;
+
+                if (pilihanBahasa.getValue().equals("English → Indonesia")) {
+
+                    hasil = kamus.cariKata(kata);
+
+                } else {
+
+                    hasil = kamus.cariIndonesia(kata);
+
+                }
 
                 if (hasil == null) {
                     throw new Exception(
-                            "Kata tidak ada di kamus"
+                            "Kata tidak ditemukan di kamus!"
                     );
                 }
 
                 hasilKata.setText(
-                        kata.toLowerCase().trim() + " = " + hasil
+                        kata.trim() + " = " + hasil
                 );
 
                 hasilKata.setTextFill(Color.web("#183B2B"));
@@ -135,10 +184,13 @@ public class Main extends Application {
 
         // Fungsi hapus
         btnHapus.setOnAction(event -> {
+
             inputKata.clear();
+
             hasilKata.setText(
                     "Hasil pencarian akan muncul di sini"
             );
+
             hasilKata.setTextFill(Color.web("#183B2B"));
         });
 
@@ -146,7 +198,8 @@ public class Main extends Application {
         inputKata.setOnAction(event -> btnCari.fire());
 
         // Layout utama
-        VBox root = new VBox(20);
+        VBox root = new VBox(15);
+
         root.setPadding(new Insets(30));
         root.setAlignment(Pos.TOP_CENTER);
         root.setStyle("-fx-background-color: #f7f7ef;");
@@ -154,6 +207,8 @@ public class Main extends Application {
         root.getChildren().addAll(
                 title,
                 subtitle,
+                bahasaLabel,
+                pilihanBahasa,
                 searchLabel,
                 inputKata,
                 tombol,
@@ -162,7 +217,7 @@ public class Main extends Application {
         );
 
         root.setPrefWidth(420);
-        root.setPrefHeight(500);
+        root.setPrefHeight(550);
 
         Scene scene = new Scene(root);
 

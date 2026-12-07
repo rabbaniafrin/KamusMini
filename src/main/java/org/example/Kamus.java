@@ -2,6 +2,7 @@
 package org.example;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class Kamus {
 
@@ -155,8 +156,24 @@ public class Kamus {
         dataKamus.put("lunch", "Makan siang");
     }
 
+    // English ke Indonesia
     public String cariKata(String kata) {
         return dataKamus.get(kata.toLowerCase().trim());
+    }
+
+    // Indonesia ke English
+    public String cariIndonesia(String kata) {
+
+        kata = kata.trim();
+
+        for (Map.Entry<String, String> entry : dataKamus.entrySet()) {
+
+            if (entry.getValue().equalsIgnoreCase(kata)) {
+                return entry.getKey();
+            }
+        }
+
+        return null;
     }
 
     public int jumlahKata() {
